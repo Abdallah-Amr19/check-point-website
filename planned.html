@@ -1,0 +1,883 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Document</title>
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <div class="dialog">
+      <div class="dialog-header">
+        <div>
+          <h2>Add New Task</h2>
+          <p>
+            Create a new task with details like priority, tags, and due date
+          </p>
+        </div>
+        <button class="close-btn" onclick="closeDialog()">
+          <img src="./images/Primitive.button.svg" alt="" />
+        </button>
+      </div>
+
+      <div class="dialog-body">
+        <div class="form-group">
+          <label>Title <span class="required">*</span></label>
+          <input type="text" id="title" placeholder="What do you want to do?" />
+          <div class="hint">
+            Press Enter to add, Shift+Enter to add and stay open
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Description</label>
+          <textarea
+            id="description"
+            placeholder="Add more details..."
+          ></textarea>
+        </div>
+
+        <div class="form-group">
+          <label>Due Date</label>
+          <input type="date" id="dueDate" />
+          <div class="hint">Pick a date or choose Today / Tomorrow</div>
+        </div>
+
+        <div class="form-group">
+          <label>Priority</label>
+          <div class="priority-buttons">
+            <button class="priority-btn" data-priority="low">Low</button>
+            <button class="priority-btn active medium" data-priority="medium">
+              Medium
+            </button>
+            <button class="priority-btn" data-priority="high">High</button>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Tags</label>
+          <input type="text" id="tagInput" placeholder="Add tags..." />
+          <div id="tagsContainer"></div>
+          <div class="hint">Press Enter to add tag. Max 6 tags.</div>
+        </div>
+
+        <div class="form-group">
+          <label>Status</label>
+          <select id="status">
+            <option value="blue" class="blue">To Do</option>
+            <option value="orange" class="orange">In Progress</option>
+            <option value="purple" class="purple">Under Review</option>
+            <option value="red" class="red">Blocked</option>
+            <option value="green" class="green">Completed</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="dialog-footer">
+        <button class="btn btn-primary" onclick="addTask()">Add Task</button>
+        <button class="btn btn-secondary" onclick="cancelTask()">Cancel</button>
+      </div>
+    </div>
+
+    <main>
+      <aside>
+        <div class="title">
+          <h1>MyDay Web</h1>
+        </div>
+        <div class="nav-content">
+          <div id="Day" class="Day flex">
+            <img src="./images/day.svg" alt="" />
+            <h2>My Day</h2>
+            <a href="./public/all-task.html"></a>
+          </div>
+          <div id="important" class="important flex">
+            <img src="./images/important.svg" alt="" />
+            <h2>Important</h2>
+          </div>
+          <div id="planned" class="planned flex check">
+            <img src="./images/planned.svg" alt="" />
+            <h2>Planned</h2>
+          </div>
+          <div id="all_task" class="All-tasks flex">
+            <img src="./images/all-tasks.svg" alt="" />
+            <h2>All Tasks</h2>
+          </div>
+        </div>
+      </aside>
+      <div class="right-side">
+        <header>
+          <div class="day-con">
+            <img src="./images/planned-main.svg" alt="" />
+            <div class="day-info">
+              <h3>Planned</h3>
+              <p></p>
+            </div>
+          </div>
+          <button class="add-task">
+            <span><img src="./images/add.svg" alt="" /></span> Add Task
+          </button>
+        </header>
+        <div class="Overdue-tasks">
+          <div class="Task-count Overdue flex">
+            <h4>Overdue</h4>
+            <span></span>
+          </div>
+          <div id="cards_Overdue" class="tasks"></div>
+        </div>
+        <div class="Today-tasks">
+          <div class="Task-count Today flex">
+            <h4>Today</h4>
+            <span></span>
+          </div>
+          <div id="cards_today" class="tasks"></div>
+        </div>
+        <div class="tomorrow-tasks">
+          <div class="Task-count Tomorrow flex">
+            <h4>Tomorrow</h4>
+            <span></span>
+          </div>
+          <div id="cards_tomorrow" class="tasks"></div>
+        </div>
+        <div class="This_Week-tasks">
+          <div class="Task-count This_Week flex">
+            <h4>This Week</h4>
+            <span></span>
+          </div>
+          <div id="cards_thisWeek" class="tasks"></div>
+        </div>
+      </div>
+    </main>
+
+    <script>
+      let tasks_Overdue = [
+        {
+          id: "overdue_1",
+          title: "abdallah",
+          date: "16/10/2025",
+          description: "work",
+          isImportant: false,
+        },
+        {
+          id: "overdue_2",
+          title: "Mohamed",
+          date: "17/10/2025",
+          description: "meeting",
+          isImportant: false,
+        },
+        {
+          id: "overdue_3",
+          title: "Ahmed",
+          date: "18/10/2025",
+          description: "study",
+          isImportant: false,
+        },
+      ];
+
+      let tasks_today = [
+        {
+          id: "today_1",
+          title: "abdallah",
+          date: "16/10/2025",
+          description: "work",
+          isImportant: false,
+        },
+        {
+          id: "today_2",
+          title: "abdallah",
+          date: "16/10/2025",
+          description: "work",
+          isImportant: false,
+        },
+        {
+          id: "today_3",
+          title: "Mohamed",
+          date: "17/10/2025",
+          description: "meeting",
+          isImportant: false,
+        },
+        {
+          id: "today_4",
+          title: "Ahmed",
+          date: "18/10/2025",
+          description: "study",
+          isImportant: false,
+        },
+      ];
+      let tasks_tomorrow = [
+        {
+          id: "tomorrow_1",
+          title: "abdallah",
+          date: "16/10/2025",
+          description: "work",
+          isImportant: false,
+        },
+        {
+          id: "tomorrow_2",
+          title: "Mohamed",
+          date: "17/10/2025",
+          description: "meeting",
+          isImportant: false,
+        },
+        {
+          id: "tomorrow_3",
+          title: "Ahmed",
+          date: "18/10/2025",
+          description: "study",
+          isImportant: false,
+        },
+      ];
+      let tasks_thisWeek = [
+        {
+          id: "week_1",
+          title: "abdallah",
+          date: "16/10/2025",
+          description: "work",
+          isImportant: false,
+        },
+        {
+          id: "week_2",
+          title: "Mohamed",
+          date: "17/10/2025",
+          description: "meeting",
+          isImportant: false,
+        },
+        {
+          id: "week_3",
+          title: "Ahmed",
+          date: "18/10/2025",
+          description: "study",
+          isImportant: false,
+        },
+      ];
+
+      let OverdueCount_area = document.querySelector(".Overdue span");
+      let todayCount_area = document.querySelector(".Today span");
+      let tomorrowCount_area = document.querySelector(".Tomorrow span");
+      let thisWeekCount_area = document.querySelector(".This_Week span");
+
+      let Overdue_count = tasks_Overdue.length;
+      let today_count = tasks_today.length;
+      let tomorrow_count = tasks_tomorrow.length;
+      let thisWeek_count = tasks_thisWeek.length;
+
+      OverdueCount_area.innerHTML = Overdue_count;
+      todayCount_area.innerHTML = today_count;
+      tomorrowCount_area.innerHTML = tomorrow_count;
+      thisWeekCount_area.innerHTML = thisWeek_count;
+
+      let card_Overdue = "";
+      tasks_Overdue.forEach((t) => {
+        card_Overdue += ` <div id="card" class="card-format task-card" data-task-id="${
+          t.id
+        }">
+      <div class="card-content">
+        <input onclick = "Completed(this)" class="check-box" type="checkbox" name="" id="" />
+        <div class="text">
+          <h1 id="title">${t.title}</h1>
+          <div class="info">
+            <p id="discreption">${t.description}</p>
+            <span class="date"
+              ><img src="./date.svg" alt="" />
+              <p id="date">${t.dueDate || t.date || "No date"}</p>
+            </span>
+          </div>
+        </div>
+      </div>
+      <div class="star">
+       <svg id = "star"
+        onclick = "ImportantStar(this)"
+      width="20"
+      height="20"
+      viewBox="0 0 21 21"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+    >
+      <path
+        d="M10.2041 2.31246C10.2407 2.23867 10.2971 2.17657 10.367 2.13314C10.437 2.08972 10.5176 2.06671 10.6 2.06671C10.6823 2.06671 10.763 2.08972 10.8329 2.13314C10.9029 2.17657 10.9593 2.23867 10.9958 2.31246L12.9208 6.21162C13.0476 6.46826 13.2348 6.6903 13.4663 6.85867C13.6978 7.02704 13.9667 7.13672 14.25 7.17829L18.555 7.80829C18.6365 7.82011 18.7132 7.85452 18.7762 7.90762C18.8392 7.96073 18.8862 8.03041 18.9117 8.10879C18.9371 8.18718 18.9402 8.27113 18.9205 8.35115C18.9007 8.43118 18.859 8.50408 18.8 8.56162L15.6866 11.5933C15.4813 11.7934 15.3277 12.0404 15.239 12.313C15.1503 12.5856 15.1292 12.8757 15.1775 13.1583L15.9125 17.4416C15.9269 17.5232 15.9181 17.6071 15.8871 17.6839C15.856 17.7606 15.8041 17.8271 15.7371 17.8758C15.6701 17.9244 15.5908 17.9533 15.5082 17.959C15.4256 17.9648 15.3431 17.9472 15.27 17.9083L11.4216 15.885C11.1681 15.7518 10.886 15.6822 10.5996 15.6822C10.3132 15.6822 10.031 15.7518 9.77747 15.885L5.92997 17.9083C5.85691 17.947 5.77447 17.9644 5.69201 17.9585C5.60956 17.9526 5.5304 17.9238 5.46355 17.8751C5.3967 17.8265 5.34483 17.7601 5.31385 17.6835C5.28287 17.6068 5.27402 17.523 5.2883 17.4416L6.02247 13.1591C6.07097 12.8764 6.04996 12.5861 5.96125 12.3133C5.87255 12.0405 5.71881 11.7934 5.5133 11.5933L2.39997 8.56246C2.34046 8.50498 2.2983 8.43195 2.27827 8.35168C2.25825 8.27142 2.26117 8.18714 2.2867 8.10845C2.31224 8.02976 2.35936 7.95982 2.4227 7.90661C2.48604 7.85339 2.56306 7.81904 2.64497 7.80746L6.94914 7.17829C7.23268 7.13704 7.50196 7.0275 7.73379 6.85911C7.96562 6.69072 8.15306 6.46851 8.27997 6.21162L10.2041 2.31246Z"
+        fill="#737373"
+        stroke="#737373"
+        stroke-width="1.66667"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      />
+    </svg>
+      </div>
+    </div>`;
+      });
+
+      let cards_Overdue = document.getElementById("cards_Overdue");
+      cards_Overdue.innerHTML = card_Overdue;
+
+      let card_today = "";
+      tasks_today.forEach((t) => {
+        card_today += ` <div id="card" class="card-format task-card" data-task-id="${
+          t.id
+        }">
+      <div class="card-content">
+        <input onclick = "Completed(this)" class="check-box" type="checkbox" name="" id="" />
+        <div class="text">
+          <h1 id="title">${t.title}</h1>
+          <div class="info">
+            <p id="discreption">${t.description}</p>
+            <span class="date"
+              ><img src="./date.svg" alt="" />
+              <p id="date">${t.dueDate || t.date || "No date"}</p>
+            </span>
+          </div>
+        </div>
+      </div>
+      <div class="star">
+       <svg id = "star"
+        onclick = "ImportantStar(this)"
+      width="20"
+      height="20"
+      viewBox="0 0 21 21"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+    >
+      <path
+        d="M10.2041 2.31246C10.2407 2.23867 10.2971 2.17657 10.367 2.13314C10.437 2.08972 10.5176 2.06671 10.6 2.06671C10.6823 2.06671 10.763 2.08972 10.8329 2.13314C10.9029 2.17657 10.9593 2.23867 10.9958 2.31246L12.9208 6.21162C13.0476 6.46826 13.2348 6.6903 13.4663 6.85867C13.6978 7.02704 13.9667 7.13672 14.25 7.17829L18.555 7.80829C18.6365 7.82011 18.7132 7.85452 18.7762 7.90762C18.8392 7.96073 18.8862 8.03041 18.9117 8.10879C18.9371 8.18718 18.9402 8.27113 18.9205 8.35115C18.9007 8.43118 18.859 8.50408 18.8 8.56162L15.6866 11.5933C15.4813 11.7934 15.3277 12.0404 15.239 12.313C15.1503 12.5856 15.1292 12.8757 15.1775 13.1583L15.9125 17.4416C15.9269 17.5232 15.9181 17.6071 15.8871 17.6839C15.856 17.7606 15.8041 17.8271 15.7371 17.8758C15.6701 17.9244 15.5908 17.9533 15.5082 17.959C15.4256 17.9648 15.3431 17.9472 15.27 17.9083L11.4216 15.885C11.1681 15.7518 10.886 15.6822 10.5996 15.6822C10.3132 15.6822 10.031 15.7518 9.77747 15.885L5.92997 17.9083C5.85691 17.947 5.77447 17.9644 5.69201 17.9585C5.60956 17.9526 5.5304 17.9238 5.46355 17.8751C5.3967 17.8265 5.34483 17.7601 5.31385 17.6835C5.28287 17.6068 5.27402 17.523 5.2883 17.4416L6.02247 13.1591C6.07097 12.8764 6.04996 12.5861 5.96125 12.3133C5.87255 12.0405 5.71881 11.7934 5.5133 11.5933L2.39997 8.56246C2.34046 8.50498 2.2983 8.43195 2.27827 8.35168C2.25825 8.27142 2.26117 8.18714 2.2867 8.10845C2.31224 8.02976 2.35936 7.95982 2.4227 7.90661C2.48604 7.85339 2.56306 7.81904 2.64497 7.80746L6.94914 7.17829C7.23268 7.13704 7.50196 7.0275 7.73379 6.85911C7.96562 6.69072 8.15306 6.46851 8.27997 6.21162L10.2041 2.31246Z"
+        fill="#737373"
+        stroke="#737373"
+        stroke-width="1.66667"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      />
+    </svg>
+      </div>
+    </div>`;
+      });
+
+      let cards_today = document.getElementById("cards_today");
+      cards_today.innerHTML = card_today;
+
+      let card_tomorrow = "";
+      tasks_tomorrow.forEach((t) => {
+        card_tomorrow += ` <div id="card" class="card-format task-card" data-task-id="${
+          t.id
+        }">
+      <div class="card-content">
+        <input onclick = "Completed(this)" class="check-box" type="checkbox" name="" id="" />
+        <div class="text">
+          <h1 id="title">${t.title}</h1>
+          <div class="info">
+            <p id="discreption">${t.description}</p>
+            <span class="date"
+              ><img src="./date.svg" alt="" />
+              <p id="date">${t.dueDate || t.date || "No date"}</p>
+            </span>
+          </div>
+        </div>
+      </div>
+      <div class="star">
+       <svg id = "star"
+        onclick = "ImportantStar(this)"
+      width="20"
+      height="20"
+      viewBox="0 0 21 21"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+    >
+      <path
+        d="M10.2041 2.31246C10.2407 2.23867 10.2971 2.17657 10.367 2.13314C10.437 2.08972 10.5176 2.06671 10.6 2.06671C10.6823 2.06671 10.763 2.08972 10.8329 2.13314C10.9029 2.17657 10.9593 2.23867 10.9958 2.31246L12.9208 6.21162C13.0476 6.46826 13.2348 6.6903 13.4663 6.85867C13.6978 7.02704 13.9667 7.13672 14.25 7.17829L18.555 7.80829C18.6365 7.82011 18.7132 7.85452 18.7762 7.90762C18.8392 7.96073 18.8862 8.03041 18.9117 8.10879C18.9371 8.18718 18.9402 8.27113 18.9205 8.35115C18.9007 8.43118 18.859 8.50408 18.8 8.56162L15.6866 11.5933C15.4813 11.7934 15.3277 12.0404 15.239 12.313C15.1503 12.5856 15.1292 12.8757 15.1775 13.1583L15.9125 17.4416C15.9269 17.5232 15.9181 17.6071 15.8871 17.6839C15.856 17.7606 15.8041 17.8271 15.7371 17.8758C15.6701 17.9244 15.5908 17.9533 15.5082 17.959C15.4256 17.9648 15.3431 17.9472 15.27 17.9083L11.4216 15.885C11.1681 15.7518 10.886 15.6822 10.5996 15.6822C10.3132 15.6822 10.031 15.7518 9.77747 15.885L5.92997 17.9083C5.85691 17.947 5.77447 17.9644 5.69201 17.9585C5.60956 17.9526 5.5304 17.9238 5.46355 17.8751C5.3967 17.8265 5.34483 17.7601 5.31385 17.6835C5.28287 17.6068 5.27402 17.523 5.2883 17.4416L6.02247 13.1591C6.07097 12.8764 6.04996 12.5861 5.96125 12.3133C5.87255 12.0405 5.71881 11.7934 5.5133 11.5933L2.39997 8.56246C2.34046 8.50498 2.2983 8.43195 2.27827 8.35168C2.25825 8.27142 2.26117 8.18714 2.2867 8.10845C2.31224 8.02976 2.35936 7.95982 2.4227 7.90661C2.48604 7.85339 2.56306 7.81904 2.64497 7.80746L6.94914 7.17829C7.23268 7.13704 7.50196 7.0275 7.73379 6.85911C7.96562 6.69072 8.15306 6.46851 8.27997 6.21162L10.2041 2.31246Z"
+        fill="#737373"
+        stroke="#737373"
+        stroke-width="1.66667"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      />
+    </svg>
+      </div>
+    </div>`;
+      });
+
+      let cards_tomorrow = document.getElementById("cards_tomorrow");
+      cards_tomorrow.innerHTML = card_tomorrow;
+
+      let card_thisWeek = "";
+      tasks_thisWeek.forEach((t) => {
+        card_thisWeek += ` <div id="card" class="card-format task-card" data-task-id="${
+          t.id
+        }">
+      <div class="card-content">
+        <input onclick = "Completed(this)" class="check-box" type="checkbox" name="" id="" />
+        <div class="text">
+          <h1 id="title">${t.title}</h1>
+          <div class="info">
+            <p id="discreption">${t.description}</p>
+            <span class="date"
+              ><img src="./date.svg" alt="" />
+              <p id="date">${t.dueDate || t.date || "No date"}</p>
+            </span>
+          </div>
+        </div>
+      </div>
+      <div class="star">
+       <svg id = "star"
+        onclick = "ImportantStar(this)"
+      width="20"
+      height="20"
+      viewBox="0 0 21 21"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+    >
+      <path
+        d="M10.2041 2.31246C10.2407 2.23867 10.2971 2.17657 10.367 2.13314C10.437 2.08972 10.5176 2.06671 10.6 2.06671C10.6823 2.06671 10.763 2.08972 10.8329 2.13314C10.9029 2.17657 10.9593 2.23867 10.9958 2.31246L12.9208 6.21162C13.0476 6.46826 13.2348 6.6903 13.4663 6.85867C13.6978 7.02704 13.9667 7.13672 14.25 7.17829L18.555 7.80829C18.6365 7.82011 18.7132 7.85452 18.7762 7.90762C18.8392 7.96073 18.8862 8.03041 18.9117 8.10879C18.9371 8.18718 18.9402 8.27113 18.9205 8.35115C18.9007 8.43118 18.859 8.50408 18.8 8.56162L15.6866 11.5933C15.4813 11.7934 15.3277 12.0404 15.239 12.313C15.1503 12.5856 15.1292 12.8757 15.1775 13.1583L15.9125 17.4416C15.9269 17.5232 15.9181 17.6071 15.8871 17.6839C15.856 17.7606 15.8041 17.8271 15.7371 17.8758C15.6701 17.9244 15.5908 17.9533 15.5082 17.959C15.4256 17.9648 15.3431 17.9472 15.27 17.9083L11.4216 15.885C11.1681 15.7518 10.886 15.6822 10.5996 15.6822C10.3132 15.6822 10.031 15.7518 9.77747 15.885L5.92997 17.9083C5.85691 17.947 5.77447 17.9644 5.69201 17.9585C5.60956 17.9526 5.5304 17.9238 5.46355 17.8751C5.3967 17.8265 5.34483 17.7601 5.31385 17.6835C5.28287 17.6068 5.27402 17.523 5.2883 17.4416L6.02247 13.1591C6.07097 12.8764 6.04996 12.5861 5.96125 12.3133C5.87255 12.0405 5.71881 11.7934 5.5133 11.5933L2.39997 8.56246C2.34046 8.50498 2.2983 8.43195 2.27827 8.35168C2.25825 8.27142 2.26117 8.18714 2.2867 8.10845C2.31224 8.02976 2.35936 7.95982 2.4227 7.90661C2.48604 7.85339 2.56306 7.81904 2.64497 7.80746L6.94914 7.17829C7.23268 7.13704 7.50196 7.0275 7.73379 6.85911C7.96562 6.69072 8.15306 6.46851 8.27997 6.21162L10.2041 2.31246Z"
+        fill="#737373"
+        stroke="#737373"
+        stroke-width="1.66667"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      />
+    </svg>
+      </div>
+    </div>`;
+      });
+
+      let cards_thisWeek = document.getElementById("cards_thisWeek");
+      cards_thisWeek.innerHTML = card_thisWeek;
+
+      // Load star states from localStorage
+      function loadStarStates() {
+        let importantTasks = JSON.parse(
+          localStorage.getItem("importantTasks") || "[]"
+        );
+        let allCards = document.querySelectorAll(".task-card");
+
+        allCards.forEach((card) => {
+          let taskId = card.getAttribute("data-task-id");
+          let star = card.querySelector(".star path");
+
+          if (importantTasks.find((task) => task.id === taskId)) {
+            star.classList.add("change-star");
+          }
+        });
+      }
+
+      // Load star states after cards are rendered
+      setTimeout(loadStarStates, 100);
+
+      // Add event listener to Add Task button
+      document
+        .querySelector(".add-task")
+        .addEventListener("click", function () {
+          document.querySelector(".dialog").style.display = "block";
+        });
+
+      // Update task counts and day-info
+      function updatePlannedCounts() {
+        let allTasks = JSON.parse(localStorage.getItem("allTasks") || "[]");
+        const today = new Date();
+        const tomorrow = new Date(today);
+        tomorrow.setDate(tomorrow.getDate() + 1);
+        const endOfWeek = new Date(today);
+        endOfWeek.setDate(today.getDate() + 7);
+
+        // Filter tasks based on their dates
+        let overdueTasks = allTasks.filter((task) => {
+          if (!task.dueDate) return false;
+          const taskDate = new Date(task.dueDate);
+          return taskDate < today;
+        });
+
+        let todayTasks = allTasks.filter((task) => {
+          if (!task.dueDate) return false;
+          const taskDate = new Date(task.dueDate);
+          return taskDate.toDateString() === today.toDateString();
+        });
+
+        let tomorrowTasks = allTasks.filter((task) => {
+          if (!task.dueDate) return false;
+          const taskDate = new Date(task.dueDate);
+          return taskDate.toDateString() === tomorrow.toDateString();
+        });
+
+        let thisWeekTasks = allTasks.filter((task) => {
+          if (!task.dueDate) return false;
+          const taskDate = new Date(task.dueDate);
+          return taskDate > tomorrow && taskDate <= endOfWeek;
+        });
+
+        // Update counts in the UI
+        document.querySelector(".Overdue span").innerHTML = overdueTasks.length;
+        document.querySelector(".Today span").innerHTML = todayTasks.length;
+        document.querySelector(".Tomorrow span").innerHTML =
+          tomorrowTasks.length;
+        document.querySelector(".This_Week span").innerHTML =
+          thisWeekTasks.length;
+
+        // Update day-info with total scheduled tasks
+        const totalScheduled =
+          overdueTasks.length +
+          todayTasks.length +
+          tomorrowTasks.length +
+          thisWeekTasks.length;
+        document.querySelector(
+          ".day-info p"
+        ).textContent = `${totalScheduled} tasks scheduled`;
+
+        // Update task arrays
+        tasks_Overdue = overdueTasks;
+        tasks_today = todayTasks;
+        tasks_tomorrow = tomorrowTasks;
+        tasks_thisWeek = thisWeekTasks;
+
+        // Re-render all sections
+        renderPlannedSections();
+      }
+
+      // Update counts when page loads
+      setTimeout(updatePlannedCounts, 200);
+
+      // Listen for new tasks added
+      window.addEventListener("taskAdded", function (event) {
+        updatePlannedCounts();
+      });
+
+      // Load tasks from localStorage
+      function loadTasksFromStorage() {
+        // Clear existing arrays
+        tasks_Overdue = [];
+        tasks_today = [];
+        tasks_tomorrow = [];
+        tasks_thisWeek = [];
+
+        let allTasks = JSON.parse(localStorage.getItem("allTasks") || "[]");
+        const today = new Date();
+        today.setHours(0, 0, 0, 0); // Reset time to start of day
+
+        const tomorrow = new Date(today);
+        tomorrow.setDate(tomorrow.getDate() + 1);
+
+        const endOfWeek = new Date(today);
+        endOfWeek.setDate(today.getDate() + 7);
+
+        allTasks.forEach((task) => {
+          if (task.dueDate) {
+            const taskDate = new Date(task.dueDate);
+            taskDate.setHours(0, 0, 0, 0); // Reset time for comparison
+
+            if (taskDate < today) {
+              // Task is overdue
+              tasks_Overdue.push(task);
+            } else if (taskDate.getTime() === today.getTime()) {
+              // Task is for today
+              tasks_today.push(task);
+            } else if (taskDate.getTime() === tomorrow.getTime()) {
+              // Task is for tomorrow
+              tasks_tomorrow.push(task);
+            } else if (taskDate <= endOfWeek) {
+              // Task is within this week
+              tasks_thisWeek.push(task);
+            }
+          }
+        });
+
+        // Update the counts in the UI
+        updateTaskCounts();
+
+        // Re-render all sections
+        renderPlannedSections();
+        loadStarStates();
+      }
+
+      function updateTaskCounts() {
+        // Update the count spans
+        document.querySelector(".Overdue span").innerHTML =
+          tasks_Overdue.length;
+        document.querySelector(".Today span").innerHTML = tasks_today.length;
+        document.querySelector(".Tomorrow span").innerHTML =
+          tasks_tomorrow.length;
+        document.querySelector(".This_Week span").innerHTML =
+          tasks_thisWeek.length;
+
+        // Update the total count in day-info
+        const totalTasks =
+          tasks_Overdue.length +
+          tasks_today.length +
+          tasks_tomorrow.length +
+          tasks_thisWeek.length;
+        document.querySelector(
+          ".day-info p"
+        ).textContent = `${totalTasks} tasks scheduled`;
+      }
+
+      // Function to render all planned sections
+      function renderPlannedSections() {
+        // Render Overdue
+        let card_Overdue = "";
+        tasks_Overdue.forEach((t) => {
+          let completedClass = t.completed ? "checked-box" : "";
+          let completedTitleClass = t.completed ? "completed" : "";
+          let checkedAttribute = t.completed ? "checked" : "";
+
+          card_Overdue += ` <div id="card" class="card-format task-card" data-task-id="${
+            t.id
+          }">
+        <div class="card-content">
+          <input onclick = "Completed(this)" class="check-box ${completedClass}" type="checkbox" name="" id="" ${checkedAttribute} />
+          <div class="text">
+            <h1 id="title" class="${completedTitleClass}">${t.title}</h1>
+            <div class="info">
+              <p id="discreption">${t.description || ""}</p>
+              <span class="date"
+                ><img src="./date.svg" alt="" />
+                <p id="date">${t.dueDate || t.date || "No date"}</p>
+              </span>
+            </div>
+          </div>
+        </div>
+        <div class="star">
+         <svg id = "star"
+          onclick = "ImportantStar(this)"
+        width="20"
+        height="20"
+        viewBox="0 0 21 21"
+        fill="none"
+        xmlns="http://www.w3.org/2000/svg"
+      >
+        <path
+          d="M10.2041 2.31246C10.2407 2.23867 10.2971 2.17657 10.367 2.13314C10.437 2.08972 10.5176 2.06671 10.6 2.06671C10.6823 2.06671 10.763 2.08972 10.8329 2.13314C10.9029 2.17657 10.9593 2.23867 10.9958 2.31246L12.9208 6.21162C13.0476 6.46826 13.2348 6.6903 13.4663 6.85867C13.6978 7.02704 13.9667 7.13672 14.25 7.17829L18.555 7.80829C18.6365 7.82011 18.7132 7.85452 18.7762 7.90762C18.8392 7.96073 18.8862 8.03041 18.9117 8.10879C18.9371 8.18718 18.9402 8.27113 18.9205 8.35115C18.9007 8.43118 18.859 8.50408 18.8 8.56162L15.6866 11.5933C15.4813 11.7934 15.3277 12.0404 15.239 12.313C15.1503 12.5856 15.1292 12.8757 15.1775 13.1583L15.9125 17.4416C15.9269 17.5232 15.9181 17.6071 15.8871 17.6839C15.856 17.7606 15.8041 17.8271 15.7371 17.8758C15.6701 17.9244 15.5908 17.9533 15.5082 17.959C15.4256 17.9648 15.3431 17.9472 15.27 17.9083L11.4216 15.885C11.1681 15.7518 10.886 15.6822 10.5996 15.6822C10.3132 15.6822 10.031 15.7518 9.77747 15.885L5.92997 17.9083C5.85691 17.947 5.77447 17.9644 5.69201 17.9585C5.60956 17.9526 5.5304 17.9238 5.46355 17.8751C5.3967 17.8265 5.34483 17.7601 5.31385 17.6835C5.28287 17.6068 5.27402 17.523 5.2883 17.4416L6.02247 13.1591C6.07097 12.8764 6.04996 12.5861 5.96125 12.3133C5.87255 12.0405 5.71881 11.7934 5.5133 11.5933L2.39997 8.56246C2.34046 8.50498 2.2983 8.43195 2.27827 8.35168C2.25825 8.27142 2.26117 8.18714 2.2867 8.10845C2.31224 8.02976 2.35936 7.95982 2.4227 7.90661C2.48604 7.85339 2.56306 7.81904 2.64497 7.80746L6.94914 7.17829C7.23268 7.13704 7.50196 7.0275 7.73379 6.85911C7.96562 6.69072 8.15306 6.46851 8.27997 6.21162L10.2041 2.31246Z"
+          fill="#737373"
+          stroke="#737373"
+          stroke-width="1.66667"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        />
+      </svg>
+        </div>
+      </div>`;
+        });
+
+        let cards_Overdue = document.getElementById("cards_Overdue");
+        cards_Overdue.innerHTML = card_Overdue;
+
+        // Render Today
+        let card_today = "";
+        tasks_today.forEach((t) => {
+          let completedClass = t.completed ? "checked-box" : "";
+          let completedTitleClass = t.completed ? "completed" : "";
+          let checkedAttribute = t.completed ? "checked" : "";
+
+          card_today += ` <div id="card" class="card-format task-card" data-task-id="${
+            t.id
+          }">
+        <div class="card-content">
+          <input onclick = "Completed(this)" class="check-box ${completedClass}" type="checkbox" name="" id="" ${checkedAttribute} />
+          <div class="text">
+            <h1 id="title" class="${completedTitleClass}">${t.title}</h1>
+            <div class="info">
+              <p id="discreption">${t.description || ""}</p>
+              <span class="date"
+                ><img src="./date.svg" alt="" />
+                <p id="date">${t.dueDate || t.date || "No date"}</p>
+              </span>
+            </div>
+          </div>
+        </div>
+        <div class="star">
+         <svg id = "star"
+          onclick = "ImportantStar(this)"
+        width="20"
+        height="20"
+        viewBox="0 0 21 21"
+        fill="none"
+        xmlns="http://www.w3.org/2000/svg"
+      >
+        <path
+          d="M10.2041 2.31246C10.2407 2.23867 10.2971 2.17657 10.367 2.13314C10.437 2.08972 10.5176 2.06671 10.6 2.06671C10.6823 2.06671 10.763 2.08972 10.8329 2.13314C10.9029 2.17657 10.9593 2.23867 10.9958 2.31246L12.9208 6.21162C13.0476 6.46826 13.2348 6.6903 13.4663 6.85867C13.6978 7.02704 13.9667 7.13672 14.25 7.17829L18.555 7.80829C18.6365 7.82011 18.7132 7.85452 18.7762 7.90762C18.8392 7.96073 18.8862 8.03041 18.9117 8.10879C18.9371 8.18718 18.9402 8.27113 18.9205 8.35115C18.9007 8.43118 18.859 8.50408 18.8 8.56162L15.6866 11.5933C15.4813 11.7934 15.3277 12.0404 15.239 12.313C15.1503 12.5856 15.1292 12.8757 15.1775 13.1583L15.9125 17.4416C15.9269 17.5232 15.9181 17.6071 15.8871 17.6839C15.856 17.7606 15.8041 17.8271 15.7371 17.8758C15.6701 17.9244 15.5908 17.9533 15.5082 17.959C15.4256 17.9648 15.3431 17.9472 15.27 17.9083L11.4216 15.885C11.1681 15.7518 10.886 15.6822 10.5996 15.6822C10.3132 15.6822 10.031 15.7518 9.77747 15.885L5.92997 17.9083C5.85691 17.947 5.77447 17.9644 5.69201 17.9585C5.60956 17.9526 5.5304 17.9238 5.46355 17.8751C5.3967 17.8265 5.34483 17.7601 5.31385 17.6835C5.28287 17.6068 5.27402 17.523 5.2883 17.4416L6.02247 13.1591C6.07097 12.8764 6.04996 12.5861 5.96125 12.3133C5.87255 12.0405 5.71881 11.7934 5.5133 11.5933L2.39997 8.56246C2.34046 8.50498 2.2983 8.43195 2.27827 8.35168C2.25825 8.27142 2.26117 8.18714 2.2867 8.10845C2.31224 8.02976 2.35936 7.95982 2.4227 7.90661C2.48604 7.85339 2.56306 7.81904 2.64497 7.80746L6.94914 7.17829C7.23268 7.13704 7.50196 7.0275 7.73379 6.85911C7.96562 6.69072 8.15306 6.46851 8.27997 6.21162L10.2041 2.31246Z"
+          fill="#737373"
+          stroke="#737373"
+          stroke-width="1.66667"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        />
+      </svg>
+        </div>
+      </div>`;
+        });
+
+        let cards_today = document.getElementById("cards_today");
+        cards_today.innerHTML = card_today;
+
+        // Render Tomorrow
+        let card_tomorrow = "";
+        tasks_tomorrow.forEach((t) => {
+          let completedClass = t.completed ? "checked-box" : "";
+          let completedTitleClass = t.completed ? "completed" : "";
+          let checkedAttribute = t.completed ? "checked" : "";
+
+          card_tomorrow += ` <div id="card" class="card-format task-card" data-task-id="${
+            t.id
+          }">
+        <div class="card-content">
+          <input onclick = "Completed(this)" class="check-box ${completedClass}" type="checkbox" name="" id="" ${checkedAttribute} />
+          <div class="text">
+            <h1 id="title" class="${completedTitleClass}">${t.title}</h1>
+            <div class="info">
+              <p id="discreption">${t.description || ""}</p>
+              <span class="date"
+                ><img src="./date.svg" alt="" />
+                <p id="date">${t.dueDate || t.date || "No date"}</p>
+              </span>
+            </div>
+          </div>
+        </div>
+        <div class="star">
+         <svg id = "star"
+          onclick = "ImportantStar(this)"
+        width="20"
+        height="20"
+        viewBox="0 0 21 21"
+        fill="none"
+        xmlns="http://www.w3.org/2000/svg"
+      >
+        <path
+          d="M10.2041 2.31246C10.2407 2.23867 10.2971 2.17657 10.367 2.13314C10.437 2.08972 10.5176 2.06671 10.6 2.06671C10.6823 2.06671 10.763 2.08972 10.8329 2.13314C10.9029 2.17657 10.9593 2.23867 10.9958 2.31246L12.9208 6.21162C13.0476 6.46826 13.2348 6.6903 13.4663 6.85867C13.6978 7.02704 13.9667 7.13672 14.25 7.17829L18.555 7.80829C18.6365 7.82011 18.7132 7.85452 18.7762 7.90762C18.8392 7.96073 18.8862 8.03041 18.9117 8.10879C18.9371 8.18718 18.9402 8.27113 18.9205 8.35115C18.9007 8.43118 18.859 8.50408 18.8 8.56162L15.6866 11.5933C15.4813 11.7934 15.3277 12.0404 15.239 12.313C15.1503 12.5856 15.1292 12.8757 15.1775 13.1583L15.9125 17.4416C15.9269 17.5232 15.9181 17.6071 15.8871 17.6839C15.856 17.7606 15.8041 17.8271 15.7371 17.8758C15.6701 17.9244 15.5908 17.9533 15.5082 17.959C15.4256 17.9648 15.3431 17.9472 15.27 17.9083L11.4216 15.885C11.1681 15.7518 10.886 15.6822 10.5996 15.6822C10.3132 15.6822 10.031 15.7518 9.77747 15.885L5.92997 17.9083C5.85691 17.947 5.77447 17.9644 5.69201 17.9585C5.60956 17.9526 5.5304 17.9238 5.46355 17.8751C5.3967 17.8265 5.34483 17.7601 5.31385 17.6835C5.28287 17.6068 5.27402 17.523 5.2883 17.4416L6.02247 13.1591C6.07097 12.8764 6.04996 12.5861 5.96125 12.3133C5.87255 12.0405 5.71881 11.7934 5.5133 11.5933L2.39997 8.56246C2.34046 8.50498 2.2983 8.43195 2.27827 8.35168C2.25825 8.27142 2.26117 8.18714 2.2867 8.10845C2.31224 8.02976 2.35936 7.95982 2.4227 7.90661C2.48604 7.85339 2.56306 7.81904 2.64497 7.80746L6.94914 7.17829C7.23268 7.13704 7.50196 7.0275 7.73379 6.85911C7.96562 6.69072 8.15306 6.46851 8.27997 6.21162L10.2041 2.31246Z"
+          fill="#737373"
+          stroke="#737373"
+          stroke-width="1.66667"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        />
+      </svg>
+        </div>
+      </div>`;
+        });
+
+        let cards_tomorrow = document.getElementById("cards_tomorrow");
+        cards_tomorrow.innerHTML = card_tomorrow;
+
+        // Render This Week
+        let card_thisWeek = "";
+        tasks_thisWeek.forEach((t) => {
+          let completedClass = t.completed ? "checked-box" : "";
+          let completedTitleClass = t.completed ? "completed" : "";
+          let checkedAttribute = t.completed ? "checked" : "";
+
+          card_thisWeek += ` <div id="card" class="card-format task-card" data-task-id="${
+            t.id
+          }">
+        <div class="card-content">
+          <input onclick = "Completed(this)" class="check-box ${completedClass}" type="checkbox" name="" id="" ${checkedAttribute} />
+          <div class="text">
+            <h1 id="title" class="${completedTitleClass}">${t.title}</h1>
+            <div class="info">
+              <p id="discreption">${t.description || ""}</p>
+              <span class="date"
+                ><img src="./date.svg" alt="" />
+                <p id="date">${t.dueDate || t.date || "No date"}</p>
+              </span>
+            </div>
+          </div>
+        </div>
+        <div class="star">
+         <svg id = "star"
+          onclick = "ImportantStar(this)"
+        width="20"
+        height="20"
+        viewBox="0 0 21 21"
+        fill="none"
+        xmlns="http://www.w3.org/2000/svg"
+      >
+        <path
+          d="M10.2041 2.31246C10.2407 2.23867 10.2971 2.17657 10.367 2.13314C10.437 2.08972 10.5176 2.06671 10.6 2.06671C10.6823 2.06671 10.763 2.08972 10.8329 2.13314C10.9029 2.17657 10.9593 2.23867 10.9958 2.31246L12.9208 6.21162C13.0476 6.46826 13.2348 6.6903 13.4663 6.85867C13.6978 7.02704 13.9667 7.13672 14.25 7.17829L18.555 7.80829C18.6365 7.82011 18.7132 7.85452 18.7762 7.90762C18.8392 7.96073 18.8862 8.03041 18.9117 8.10879C18.9371 8.18718 18.9402 8.27113 18.9205 8.35115C18.9007 8.43118 18.859 8.50408 18.8 8.56162L15.6866 11.5933C15.4813 11.7934 15.3277 12.0404 15.239 12.313C15.1503 12.5856 15.1292 12.8757 15.1775 13.1583L15.9125 17.4416C15.9269 17.5232 15.9181 17.6071 15.8871 17.6839C15.856 17.7606 15.8041 17.8271 15.7371 17.8758C15.6701 17.9244 15.5908 17.9533 15.5082 17.959C15.4256 17.9648 15.3431 17.9472 15.27 17.9083L11.4216 15.885C11.1681 15.7518 10.886 15.6822 10.5996 15.6822C10.3132 15.6822 10.031 15.7518 9.77747 15.885L5.92997 17.9083C5.85691 17.947 5.77447 17.9644 5.69201 17.9585C5.60956 17.9526 5.5304 17.9238 5.46355 17.8751C5.3967 17.8265 5.34483 17.7601 5.31385 17.6835C5.28287 17.6068 5.27402 17.523 5.2883 17.4416L6.02247 13.1591C6.07097 12.8764 6.04996 12.5861 5.96125 12.3133C5.87255 12.0405 5.71881 11.7934 5.5133 11.5933L2.39997 8.56246C2.34046 8.50498 2.2983 8.43195 2.27827 8.35168C2.25825 8.27142 2.26117 8.18714 2.2867 8.10845C2.31224 8.02976 2.35936 7.95982 2.4227 7.90661C2.48604 7.85339 2.56306 7.81904 2.64497 7.80746L6.94914 7.17829C7.23268 7.13704 7.50196 7.0275 7.73379 6.85911C7.96562 6.69072 8.15306 6.46851 8.27997 6.21162L10.2041 2.31246Z"
+          fill="#737373"
+          stroke="#737373"
+          stroke-width="1.66667"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        />
+      </svg>
+        </div>
+      </div>`;
+        });
+
+        let cards_thisWeek = document.getElementById("cards_thisWeek");
+        cards_thisWeek.innerHTML = card_thisWeek;
+      }
+
+      // Load tasks when page loads
+      setTimeout(loadTasksFromStorage, 300);
+
+      function Completed(element) {
+        let title = element.closest(".task-card").querySelector("#title");
+        let check_box = element
+          .closest(".task-card")
+          .querySelector(".check-box");
+        let taskCard = element.closest(".task-card");
+        let taskId = taskCard.getAttribute("data-task-id");
+
+        check_box.classList.toggle("checked-box");
+        title.classList.toggle("completed");
+
+        // Update task completion status in localStorage
+        let allTasks = JSON.parse(localStorage.getItem("allTasks") || "[]");
+        let taskIndex = allTasks.findIndex((task) => task.id === taskId);
+        if (taskIndex !== -1) {
+          allTasks[taskIndex].completed = check_box.checked;
+          localStorage.setItem("allTasks", JSON.stringify(allTasks));
+        }
+
+        // Trigger custom event to update other pages
+        window.dispatchEvent(
+          new CustomEvent("taskCompleted", {
+            detail: { taskId: taskId, completed: check_box.checked },
+          })
+        );
+      }
+      function ImportantStar(element) {
+        let star = element.closest(".star").querySelector("path");
+        let taskCard = element.closest(".task-card");
+        let taskId = taskCard.getAttribute("data-task-id");
+
+        // Toggle star visual state
+        star.classList.toggle("change-star");
+
+        // Get task data
+        let taskTitle = taskCard.querySelector("#title").textContent;
+        let taskDescription =
+          taskCard.querySelector("#discreption").textContent;
+        let taskDate = taskCard.querySelector("#date").textContent;
+
+        // Get current important tasks from localStorage
+        let importantTasks = JSON.parse(
+          localStorage.getItem("importantTasks") || "[]"
+        );
+
+        // Check if task is already important
+        let existingTaskIndex = importantTasks.findIndex(
+          (task) => task.id === taskId
+        );
+
+        if (existingTaskIndex !== -1) {
+          // Remove from important tasks
+          importantTasks.splice(existingTaskIndex, 1);
+        } else {
+          // Add to important tasks
+          importantTasks.push({
+            id: taskId,
+            title: taskTitle,
+            description: taskDescription,
+            date: taskDate,
+            source: "planned",
+          });
+        }
+
+        // Save back to localStorage
+        localStorage.setItem("importantTasks", JSON.stringify(importantTasks));
+      }
+
+      let totalTasks =
+        tasks_Overdue.length +
+        tasks_today.length +
+        tasks_tomorrow.length +
+        tasks_thisWeek.length;
+      document.querySelector(
+        ".day-info p"
+      ).textContent = `${totalTasks} tasks scheduled`;
+      localStorage.setItem("totalTasks", totalTasks);
+    </script>
+    <script src="./main.js"></script>
+  </body>
+</html>
